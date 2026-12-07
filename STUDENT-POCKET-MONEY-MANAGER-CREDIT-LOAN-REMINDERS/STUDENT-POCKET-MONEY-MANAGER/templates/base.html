@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Student Pocket Money Manager{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+<script defer src="{{ url_for('static',filename='js/app.js') }}"></script>
+</head><body>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}<button type="button" class="close-alert" aria-label="Close">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+{% if session.get('user_id') %}
+<div class="layout"><aside class="sidebar">
+<a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">₹</span><span>Student<strong>Pocket Manager</strong></span></a>
+<div class="profile"><div class="avatar">🎓</div><b>{{ session.get('username') }}</b><small>Student account</small></div>
+<nav>
+<a href="{{ url_for('dashboard') }}">⌂ <span>Dashboard</span></a>
+<a href="{{ url_for('add_income') }}">＋ <span>Add Income</span></a>
+<a href="{{ url_for('add_expense') }}">− <span>Add Expense</span></a>
+<a href="{{ url_for('budget') }}">▣ <span>Monthly Budget</span></a>
+<a href="{{ url_for('transactions') }}">▤ <span>Transactions</span></a>
+<a href="{{ url_for('loans') }}">↔ <span>Credit / Loans</span></a>
+<a href="{{ url_for('reports') }}">▥ <span>Reports</span></a>
+<a href="{{ url_for('settings') }}">⚙ <span>Settings</span></a>
+<a href="{{ url_for('logout') }}">↪ <span>Logout</span></a>
+</nav><div class="sidebar-note">Save today.<br><b>Secure tomorrow.</b></div>
+</aside><main class="main"><header class="topbar"><div><span class="eyebrow">PERSONAL FINANCE</span><h2>Student Pocket Money Manager</h2></div><span class="date-pill">{{ current_date if current_date is defined else '' }}</span></header>{% block content %}{% endblock %}</main></div>
+{% else %}{% block auth_content %}{% endblock %}{% endif %}
+</body></html>

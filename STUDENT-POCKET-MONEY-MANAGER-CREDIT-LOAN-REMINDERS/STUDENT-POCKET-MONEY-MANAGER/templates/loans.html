@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Credit & Loan Reminders | Student Pocket Money Manager{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">NEVER FORGET A PAYMENT</span><h1>Credit & <em>Loan Reminders</em></h1><p>Record who borrowed from you or whom you borrowed from, add a due date and keep a note.</p></div></section>
+<div class="loan-layout">
+  <section class="dark-panel loan-form-panel">
+    <div class="section-heading"><div><h2>Add a reminder</h2><p>Keep track of money owed</p></div><span class="panel-symbol">↔</span></div>
+    <form method="post" class="loan-form">
+      <label for="direction">Type</label><select id="direction" name="direction" required><option value="lent">I gave / lent money (they owe me)</option><option value="borrowed">I borrowed money (I owe them)</option></select>
+      <label for="person">Person name</label><input id="person" name="person" placeholder="Enter person's name" maxlength="80" required>
+      <label for="amount">Amount (₹)</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+      <label for="due_date">Reminder / due date</label><input id="due_date" name="due_date" type="date" min="{{ today }}" required>
+      <label for="note">Note</label><textarea id="note" name="note" rows="3" maxlength="500" placeholder="Reason, phone reminder details, payment promise..."></textarea>
+      <button class="gold-btn" type="submit">＋ Save Reminder</button>
+    </form>
+  </section>
+  <section class="dark-panel loan-list-panel">
+    <div class="section-heading"><div><h2>Your reminders</h2><p>Upcoming and completed credit / loan records</p></div><span class="panel-symbol">▤</span></div>
+    {% if loans %}<div class="loan-list">{% for loan in loans %}<article class="loan-item {% if loan.status == 'settled' %}settled{% endif %}"><div class="loan-item-top"><div><b>{{ loan.person }}</b><span class="loan-direction">{% if loan.direction == 'lent' %}They owe you{% else %}You owe them{% endif %}</span></div><strong>₹{{ '%.2f'|format(loan.amount) }}</strong></div><p>Due: {{ loan.due_date }} {% if loan.status == 'open' and loan.due_date < today %}<span class="overdue">OVERDUE</span>{% elif loan.status == 'open' and loan.due_date == today %}<span class="due-today">DUE TODAY</span>{% endif %}</p>{% if loan.note %}<div class="loan-note">📝 {{ loan.note }}</div>{% endif %}<div class="loan-actions">{% if loan.status == 'open' %}<form method="post" action="{{ url_for('settle_loan', loan_id=loan.id) }}"><button class="small-action" type="submit">Mark settled</button></form>{% else %}<span class="settled-label">✓ Settled</span>{% endif %}<form method="post" action="{{ url_for('delete_loan', loan_id=loan.id) }}" onsubmit="return confirm('Delete this reminder?')"><button class="small-action danger" type="submit">Delete</button></form></div></article>{% endfor %}</div>{% else %}<div class="empty-dark">No reminders saved yet. Add your first credit or loan reminder.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

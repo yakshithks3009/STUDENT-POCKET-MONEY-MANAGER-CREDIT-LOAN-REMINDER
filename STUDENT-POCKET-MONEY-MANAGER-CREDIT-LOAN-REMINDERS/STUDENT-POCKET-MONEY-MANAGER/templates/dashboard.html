@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Student Pocket Money Manager{% endblock %}
+{% block content %}
+<section class="dash-welcome">
+  <div><span class="eyebrow">YOUR FINANCIAL SPACE</span><h1>Welcome back, <em>{{ session.get('username') }}</em>!</h1><p>Track your pocket money, plan your spending and build better saving habits.</p></div>
+  <div class="dash-actions"><a class="gold-btn" href="{{ url_for('add_income') }}">＋ Add Income</a><a class="ghost-btn" href="{{ url_for('add_expense') }}">－ Add Expense</a></div>
+</section>
+<section class="money-cards" aria-label="Financial summary">
+  <article class="money-card"><div class="money-icon">▣</div><div><span>Total Income</span><strong>₹{{ '%.2f'|format(income) }}</strong><small class="positive">Money received</small></div></article>
+  <article class="money-card"><div class="money-icon">🛒</div><div><span>Total Expenses</span><strong>₹{{ '%.2f'|format(expenses) }}</strong><small class="negative">Money spent</small></div></article>
+  <article class="money-card"><div class="money-icon">⚖</div><div><span>Remaining Balance</span><strong>₹{{ '%.2f'|format(balance) }}</strong><small>Available money</small></div></article>
+  <article class="money-card"><div class="money-icon">🐷</div><div><span>Savings</span><strong>₹{{ '%.2f'|format(savings) }}</strong><small class="positive">Positive balance</small></div></article>
+</section>
+<section class="dashboard-columns">
+  <article class="dark-panel expense-panel">
+    <div class="section-heading"><div><h2>Expense Overview</h2><p>Category-wise spending this month</p></div><span class="panel-symbol">▥</span></div>
+    {% if category_data %}
+    <div class="category-layout"><div class="donut-chart" style="background:conic-gradient({{ category_gradient }});">
+      <div class="donut-hole"><strong>₹{{ '%.0f'|format(month_expenses) }}</strong><span>This month</span></div></div>
+      <div class="category-legend">{% for item in category_data %}<div><i style="--item-color:{{ item.color }}"></i><span>{{ item.name }}</span><b>₹{{ '%.0f'|format(item.total) }}</b></div>{% endfor %}</div></div>
+    {% else %}<div class="empty-dark">No expenses this month yet. Add an expense to see your chart.</div>{% endif %}
+    <a class="text-link" href="{{ url_for('reports') }}">View detailed reports →</a>
+  </article>
+  <article class="dark-panel progress-panel">
+    <div class="section-heading"><div><h2>Monthly Progress</h2><p>Your budget tracking</p></div><span class="panel-symbol">◎</span></div>
+    {% if budget > 0 %}<div class="progress-content"><div class="progress-ring" style="--progress:{{ progress }}%"><div><strong>{{ '%.0f'|format(progress) }}%</strong><span>used</span></div></div><div class="progress-info"><strong>₹{{ '%.0f'|format(month_expenses) }} <small>/ ₹{{ '%.0f'|format(budget) }}</small></strong><div class="gold-progress"><span style="width:{{ progress }}%"></span></div><p>{% if month_expenses > budget %}You are over your monthly budget.{% else %}₹{{ '%.0f'|format(budget-month_expenses) }} budget remaining{% endif %}</p></div></div>{% else %}<div class="empty-dark">Set a monthly budget to track your progress.</div>{% endif %}
+    <a class="gold-btn compact" href="{{ url_for('budget') }}">Set / Manage Budget</a>
+  </article>
+</section>
+<section class="dashboard-columns lower-columns">
+  <article class="dark-panel weekly-panel">
+    <div class="section-heading"><div><h2>Weekly Spending Progress</h2><p>Your daily expenses over the last 7 days</p></div><span class="panel-symbol">▥</span></div>
+    <div class="weekly-chart" role="img" aria-label="Bar chart of daily expenses for the last seven days">
+      {% for label in weekly_labels %}<div class="bar-column"><span class="bar-value">₹{{ '%.0f'|format(weekly_values[loop.index0]) }}</span><div class="bar-track"><span class="week-bar" style="height:{{ (weekly_values[loop.index0] / weekly_max * 100) if weekly_values[loop.index0] else 2 }}%"></span></div><small>{{ label }}</small></div>{% endfor %}
+    </div>
+  </article>
+  <article class="dark-panel recent-panel">
+    <div class="section-heading"><div><h2>Recent Transactions</h2><p>Your latest money activity</p></div><a class="text-link" href="{{ url_for('transactions') }}">View all →</a></div>
+    {% if recent_transactions %}<div class="recent-list">{% for t in recent_transactions %}<div class="recent-row"><span class="recent-icon {{ t.type }}">{% if t.type == 'income' %}↙{% else %}↗{% endif %}</span><div class="recent-name"><b>{{ t.category }}</b><small>{{ t.description or t.date }}</small></div><strong class="{{ t.type }}">{% if t.type == 'income' %}+{% else %}−{% endif %}₹{{ '%.2f'|format(t.amount) }}</strong></div>{% endfor %}</div>{% else %}<div class="empty-dark">No transactions yet. Add your first income or expense.</div>{% endif %}
+  </article>
+</section>
+<section class="dark-panel reminder-panel">
+  <div class="section-heading"><div><h2>Credit & Loan Reminders</h2><p>Money you lent or borrowed, with due dates and notes</p></div><a class="text-link" href="{{ url_for('loans') }}">Manage reminders →</a></div>
+  {% if loan_reminders %}<div class="reminder-list">{% for loan in loan_reminders %}<div class="reminder-row"><div><b>{{ loan.person }}</b><small>{% if loan.direction == 'lent' %}They owe you{% else %}You owe them{% endif %} · Due {{ loan.due_date }}{% if loan.note %} · {{ loan.note }}{% endif %}</small></div><strong>₹{{ '%.2f'|format(loan.amount) }}</strong></div>{% endfor %}</div>{% else %}<div class="empty-dark">No open credit or loan reminders. Add one when you lend or borrow money.</div>{% endif %}
+  <a class="gold-btn compact" href="{{ url_for('loans') }}">＋ Add Credit / Loan Reminder</a>
+</section>
+<div class="motivation-banner"><span>🏆</span><strong>Keep going! Small savings make a big difference.</strong><span>★</span></div>
+{% endblock %}
